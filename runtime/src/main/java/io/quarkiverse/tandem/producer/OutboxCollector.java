@@ -20,8 +20,7 @@ public interface OutboxCollector {
 
     /**
      * Record a pre-built message: the full-control path, which needs no {@code PayloadSerializer}.
-     * A managed sequence number ({@code managedSeq()}) and the writer lock ({@code lockedWrite()}) are
-     * reached this way.
+     * The writer lock ({@code lockedWrite()}) is reached this way.
      *
      * @param message the row to insert
      * @throws NullPointerException if {@code message} is null

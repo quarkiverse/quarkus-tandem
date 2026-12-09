@@ -111,7 +111,7 @@ Tandem publishes an aggregate's rows in the order they commit. Two transactions 
 aggregate publish in business order only when they are serialized: lock the aggregate row before the
 insert, or build the message with `lockedWrite()`, which takes a transaction-scoped lock on the aggregate
 id. Hibernate advances `@Version` at flush, so flush before reading the version you use as `seq`, or use
-`managedSeq()` / `unsequenced()`.
+`unsequenced()`.
 
 == Schema and migrations
 

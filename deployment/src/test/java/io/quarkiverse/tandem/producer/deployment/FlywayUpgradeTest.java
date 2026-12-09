@@ -24,8 +24,9 @@ class FlywayUpgradeTest {
     private static final String LOCATION = "db/upgrade/flyway";
     private static final String[] MIGRATIONS = { "V1__app_orders.sql", "V2__tandem_v1_baseline.sql",
             "V3__tandem_v2_replays.sql", "V4__tandem_v3_managed_seq.sql", "V5__tandem_v4_optional_seq.sql",
-            "V6__app_order_placed_at.sql", "V7__tandem_v5_claim_under_backlog.sql" };
-    private static final String BEFORE_THE_UPGRADE = "6";
+            "V6__tandem_v5_claim_under_backlog.sql", "V7__app_order_placed_at.sql",
+            "V8__tandem_v6_drop_managed_seq.sql" };
+    private static final String BEFORE_THE_UPGRADE = "7";
     private static final String ORDER_ID = "order-1";
 
     static final UpgradeDatabase DATABASE = UpgradeDatabase.prepare("flyway",
@@ -64,7 +65,7 @@ class FlywayUpgradeTest {
         List<String> history = OutboxRows.flywayHistory(dataSource);
 
         assertThat(history).containsExactlyElementsOf(Arrays.asList(MIGRATIONS));
-        assertThat(OutboxRows.hasIndex(dataSource, OutboxRows.FLOOR_LAST_SCHEMA_INDEX)).isTrue();
+        assertThat(OutboxRows.hasRelation(dataSource, OutboxRows.FLOOR_LAST_SCHEMA_DROPPED_SEQUENCE)).isFalse();
         scenarios.record(ORDER_ID);
         assertThat(OutboxRows.all(dataSource)).hasSize(1);
     }

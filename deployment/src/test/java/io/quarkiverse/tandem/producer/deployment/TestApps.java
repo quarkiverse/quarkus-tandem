@@ -22,7 +22,7 @@ final class TestApps {
 
     static final String[] FLYWAY_MIGRATIONS = { "V1__tandem_v1_baseline.sql", "V2__tandem_v2_replays.sql",
             "V3__tandem_v3_managed_seq.sql", "V4__tandem_v4_optional_seq.sql",
-            "V5__tandem_v5_claim_under_backlog.sql", "V6__app_orders.sql" };
+            "V5__tandem_v5_claim_under_backlog.sql", "V6__tandem_v6_drop_managed_seq.sql", "V7__app_orders.sql" };
 
     static QuarkusExtensionTest flyway(Class<?>... classes) {
         QuarkusExtensionTest app = new QuarkusExtensionTest()
