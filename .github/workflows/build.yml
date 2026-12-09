@@ -1,0 +1,113 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '.gitignore'
+      - '.github/CODEOWNERS'
+      - '.github/project.yml'
+      - 'LICENSE'
+      - '*.md'
+  pull_request:
+    paths-ignore:
+      - '.gitignore'
+      - '.github/CODEOWNERS'
+      - 'LICENSE'
+      - '*.md'
+  # Weekly, latest-tandem only: a new library release can break the extension with no change here.
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  jvm:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # JDK 17 runs the tests, not only the compiler target: bytecode for 17 does not prove it runs there.
+          - { java: 17, quarkus: '3.40.0' }   # the line's minimum
+          - { java: 17, quarkus: '' }         # the version pinned in pom.xml
+          - { java: 25, quarkus: '' }         # the newest runtime the line supports
+    name: jvm (JDK ${{ matrix.java }}, Quarkus ${{ matrix.quarkus || 'pinned' }})
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - uses: ./.github/actions/docker-hub-mirror
+
+      # -Dno-format turns the hub's formatter from rewriting the sources into checking them.
+      - name: Build and test
+        run: mvn -B verify -Dno-format ${{ matrix.quarkus && format('-Dquarkus.version={0}', matrix.quarkus) || '' }}
+
+  native:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - uses: ./.github/actions/docker-hub-mirror
+
+      # Built in the line's default Mandrel builder image, so this repository chooses no GraalVM version;
+      # the *IT classes then run against the executables. The JVM tests ran in the jvm job: surefire runs
+      # none here, failsafe all.
+      - name: Build native executables and run their tests
+        run: >-
+          mvn -B verify -Dno-format -Dnative -Dquarkus.native.container-build=true
+          -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false
+          -pl integration-tests,integration-tests-minimal -am
+
+  # The other end of the floor (LLD-quarkus §14.1): the build on the latest Tandem release on Maven Central.
+  # Not required: its failure is a regression of a library release, reported on the library.
+  latest-tandem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Find the latest Tandem release
+        id: tandem
+        run: |
+          latest=$(curl -fsSL https://repo1.maven.org/maven2/com/codingful/tandem-core/maven-metadata.xml \
+            | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
+          floor=$(mvn -B -q help:evaluate -Dexpression=tandem.version -DforceStdout -N)
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "floor=$floor" >> "$GITHUB_OUTPUT"
+          echo "Tandem floor $floor, latest release $latest"
+
+      - uses: ./.github/actions/docker-hub-mirror
+        if: steps.tandem.outputs.latest != steps.tandem.outputs.floor
+
+      - name: Build and test on the latest release
+        if: steps.tandem.outputs.latest != steps.tandem.outputs.floor
+        run: mvn -B verify -Dno-format -Dtandem.version=${{ steps.tandem.outputs.latest }}
