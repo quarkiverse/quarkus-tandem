@@ -5,7 +5,7 @@
     <parent>
         <groupId>io.quarkiverse.tandem</groupId>
         <artifactId>quarkus-tandem-parent</artifactId>
-        <version>0</version>
+        <version>999-SNAPSHOT</version>
     </parent>
 
     <artifactId>quarkus-tandem-producer-deployment</artifactId>

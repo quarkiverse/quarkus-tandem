@@ -10,7 +10,7 @@
 
     <groupId>io.quarkiverse.tandem</groupId>
     <artifactId>quarkus-tandem-parent</artifactId>
-    <version>0</version>
+    <version>999-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Quarkus Tandem - Parent</name>
 
@@ -23,7 +23,7 @@
         <connection>scm:git:git@github.com:quarkiverse/quarkus-tandem.git</connection>
         <developerConnection>scm:git:git@github.com:quarkiverse/quarkus-tandem.git</developerConnection>
         <url>https://github.com/quarkiverse/quarkus-tandem</url>
-      <tag>0</tag>
+      <tag>HEAD</tag>
   </scm>
 
     <properties>
