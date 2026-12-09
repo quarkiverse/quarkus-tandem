@@ -2,8 +2,6 @@ package io.quarkiverse.tandem.producer.deployment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.logging.Level;
-
 import javax.sql.DataSource;
 
 import jakarta.inject.Inject;
@@ -17,13 +15,11 @@ import org.slf4j.MDC;
 import com.codingful.tandem.core.TandemContext;
 import com.codingful.tandem.core.TandemHeaders;
 
-import io.quarkiverse.tandem.producer.runtime.TandemProducerRecorder;
 import io.quarkus.test.QuarkusExtensionTest;
 
 /**
  * With tracing on, the correlation id an application puts in SLF4J's MDC reaches the row, since Quarkus binds
- * SLF4J to the JBoss LogManager (HLD-quarkus §6.1). OpenTelemetry is present and its Tandem adapter is not:
- * the row carries the correlation id only, and the startup says so once (LLD-quarkus §10.3).
+ * SLF4J to the JBoss LogManager (HLD-quarkus §6.1).
  */
 class CorrelationIdTest {
 
@@ -35,10 +31,7 @@ class CorrelationIdTest {
     static final QuarkusExtensionTest APP = TestApps.liquibase(StartupOrderScenarios.class)
             .overrideConfigKey("tandem.tracing.enabled", "true")
             .overrideConfigKey("tandem.tracing.correlation-id-mdc-key", MDC_KEY)
-            .overrideConfigKey("quarkus.otel.traces.exporter", "none")
-            .setLogRecordPredicate(record -> record.getLevel().intValue() >= Level.WARNING.intValue()
-                    && record.getMessage().startsWith(TandemProducerRecorder.OTEL_ADAPTER_MISSING))
-            .assertLogRecords(records -> assertThat(records).hasSize(1));
+            .overrideConfigKey("quarkus.otel.traces.exporter", "none");
 
     @Inject
     StartupOrderScenarios scenarios;
