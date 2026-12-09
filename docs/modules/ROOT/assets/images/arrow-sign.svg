@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="600" viewBox="0 0 500 600">
+  <title>Arrow</title>
+  <!-- Drawn to match the Quarkiverse plus sign: same canvas, colour, bar length and thickness. -->
+  <g fill="none" stroke="dimgray" stroke-width="16.01563">
+    <line x1="144.72656" y1="302.44141" x2="349" y2="302.44141"/>
+    <polyline points="299,252.44141 349,302.44141 299,352.44141" stroke-linejoin="miter"/>
+  </g>
+</svg>

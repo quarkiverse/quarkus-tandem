@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Quarkiverse Tandem: Q-Frame (6 Quarks)</title>
+  <rect width="512" height="512" fill="#030520"/>
+  <!-- Continuous blue rounded-square Q-frame (open only at bottom-right for Q-tail) -->
+  <path d="M 366 468 H 104 A 60 60 0 0 1 44 408 V 104 A 60 60 0 0 1 104 44 H 408 A 60 60 0 0 1 468 104 V 366"
+        fill="none" stroke="#4695EB" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tight 5px dark sockets hugging each of the 6 quark particles -->
+  <g fill="#030520">
+    <circle cx="198.0" cy="44.0" r="18"/>
+    <circle cx="450.4" cy="61.6" r="18"/>
+    <circle cx="468.0" cy="256.0" r="18"/>
+    <circle cx="256.0" cy="468.0" r="18"/>
+    <circle cx="61.6" cy="450.4" r="18"/>
+    <circle cx="44.0" cy="198.0" r="18"/>
+  </g>
+  <!-- 6 quark particles -->
+  <g fill="#FFFFFF">
+    <circle cx="198.0" cy="44.0" r="13"/>
+    <circle cx="450.4" cy="61.6" r="13"/>
+    <circle cx="468.0" cy="256.0" r="13"/>
+    <circle cx="256.0" cy="468.0" r="13"/>
+    <circle cx="61.6" cy="450.4" r="13"/>
+    <circle cx="44.0" cy="198.0" r="13"/>
+  </g>
+  <!-- Bold Q-tail slash in Quarkus Red at bottom-right corner -->
+  <path d="M 402 402 L 466 466" fill="none" stroke="#FF004A" stroke-width="28" stroke-linecap="round"/>
+  <!-- Authentic Tandem mark -->
+  <g transform="translate(-25.6 89.0) scale(0.63)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="58">
+      <path d="M197 215 H456" stroke="#0F7CF2"/>
+      <path d="M197 315 H456" stroke="#5BD24A"/>
+    </g>
+    <g stroke-width="64">
+      <path d="M512 265 L364 413" stroke="#0FD4C2"/>
+      <path d="M364 117 L512 265" stroke="#1A96FF"/>
+      <path d="M694 265 L546 413" stroke="#FF3D7F"/>
+      <path d="M546 117 L694 265" stroke="#FF9E16"/>
+    </g>
+  </g>
+</svg>
