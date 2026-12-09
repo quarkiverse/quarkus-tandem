@@ -98,7 +98,7 @@ jobs:
       - name: Find the latest Tandem release
         id: tandem
         run: |
-          latest=$(curl -fsSL https://repo1.maven.org/maven2/com/codingful/tandem-core/maven-metadata.xml \
+          latest=$(curl -fsSL --retry 5 --retry-all-errors https://repo1.maven.org/maven2/com/codingful/tandem-core/maven-metadata.xml \
             | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
           floor=$(mvn -B -q help:evaluate -Dexpression=tandem.version -DforceStdout -N)
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
