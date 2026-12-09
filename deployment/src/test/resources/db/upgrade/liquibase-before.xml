@@ -8,5 +8,6 @@
     <include file="tandem/schema/postgres/changelog/v2-replays.sql"/>
     <include file="tandem/schema/postgres/changelog/v3-managed-seq.sql"/>
     <include file="tandem/schema/postgres/changelog/v4-optional-seq.sql"/>
+    <include file="tandem/schema/postgres/changelog/v5-claim-under-backlog.sql"/>
     <include file="db/app/changes.sql"/>
 </databaseChangeLog>

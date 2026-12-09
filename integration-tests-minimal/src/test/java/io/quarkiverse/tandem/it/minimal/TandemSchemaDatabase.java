@@ -29,7 +29,8 @@ public class TandemSchemaDatabase implements QuarkusTestResourceLifecycleManager
 
     private static final String CHANGELOG = "tandem/schema/postgres/changelog/";
     private static final List<String> SCHEMA_FILES = List.of("v1-baseline.sql", "v2-replays.sql",
-            "v3-managed-seq.sql", "v4-optional-seq.sql", "v5-claim-under-backlog.sql");
+            "v3-managed-seq.sql", "v4-optional-seq.sql", "v5-claim-under-backlog.sql",
+            "v6-drop-managed-seq.sql");
 
     private PostgreSQLContainer container;
 

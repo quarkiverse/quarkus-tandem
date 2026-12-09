@@ -58,7 +58,7 @@ class LiquibaseUpgradeTest {
 
         assertThat(history).doesNotHaveDuplicates();
         assertThat(history.get(history.size() - 1)).contains(OutboxRows.FLOOR_LAST_SCHEMA_FILE);
-        assertThat(OutboxRows.hasIndex(dataSource, OutboxRows.FLOOR_LAST_SCHEMA_INDEX)).isTrue();
+        assertThat(OutboxRows.hasRelation(dataSource, OutboxRows.FLOOR_LAST_SCHEMA_DROPPED_SEQUENCE)).isFalse();
         scenarios.record(ORDER_ID);
         assertThat(OutboxRows.all(dataSource)).hasSize(1);
     }

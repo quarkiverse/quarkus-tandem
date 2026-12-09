@@ -24,9 +24,9 @@ final class OutboxRows {
     static final String POSTGRES_IMAGE = "postgres:18";
     static final String DEV_SERVICES_IMAGE_KEY = "quarkus.datasource.devservices.image-name";
 
-    /** The floor's last schema version: its file, and the index it creates. */
-    static final String FLOOR_LAST_SCHEMA_FILE = "v5-claim-under-backlog.sql";
-    static final String FLOOR_LAST_SCHEMA_INDEX = "idx_tandem_outbox_pending_id";
+    /** The floor's last schema version: its file, and the sequence it drops. */
+    static final String FLOOR_LAST_SCHEMA_FILE = "v6-drop-managed-seq.sql";
+    static final String FLOOR_LAST_SCHEMA_DROPPED_SEQUENCE = "tandem_seq";
 
     /** One outbox row, as the relay would read it. */
     record Row(long id, String aggregateType, String aggregateId, long seq, String payload, String headers) {
@@ -87,8 +87,9 @@ final class OutboxRows {
         }
     }
 
-    static boolean hasIndex(DataSource dataSource, String index) {
-        return queryBoolean(dataSource, "SELECT to_regclass('" + index + "') IS NOT NULL");
+    /** Whether a table, index or sequence of that name exists. */
+    static boolean hasRelation(DataSource dataSource, String relation) {
+        return queryBoolean(dataSource, "SELECT to_regclass('" + relation + "') IS NOT NULL");
     }
 
     /** The Liquibase changeset files in execution order, one entry per changeset. */

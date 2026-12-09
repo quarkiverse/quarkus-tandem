@@ -14,7 +14,7 @@
     <properties>
         <!-- The latest relay-v* release; moving it is a step of the release checklist, not a Dependabot
              update (LLD-quarkus §13.5, §15.4) -->
-        <tandem-relay.image.tag>0.1.1</tandem-relay.image.tag>
+        <tandem-relay.image.tag>0.2.0-rc.1</tandem-relay.image.tag>
     </properties>
 
     <dependencies>
