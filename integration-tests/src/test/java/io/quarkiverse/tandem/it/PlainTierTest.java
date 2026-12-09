@@ -20,7 +20,7 @@ class PlainTierTest {
     void GIVEN_an_order_placed_with_its_event_WHEN_the_transaction_commits_THEN_both_are_written() {
         String orderId = Scenarios.newOrderId();
 
-        ScenarioResource.Outcome outcome = Scenarios.plain("commit", orderId);
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.COMMIT, orderId);
 
         assertThat(outcome.failure()).isNull();
         assertThat(outcome.orderCommitted()).isTrue();
@@ -32,7 +32,7 @@ class PlainTierTest {
 
     @Test
     void GIVEN_an_order_placed_with_its_event_WHEN_the_business_change_fails_THEN_neither_is_written() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("business-failure", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.BUSINESS_FAILURE, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(BusinessFailure.class.getSimpleName());
         assertNothingCommitted(outcome);
@@ -40,7 +40,7 @@ class PlainTierTest {
 
     @Test
     void GIVEN_an_event_that_collides_WHEN_the_failure_reaches_the_transaction_boundary_THEN_the_order_is_not_committed() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("collision", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.COLLISION, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(DuplicateSeqException.class.getSimpleName());
         assertNothingCommitted(outcome);
@@ -48,7 +48,7 @@ class PlainTierTest {
 
     @Test
     void GIVEN_an_event_that_collides_WHEN_the_method_catches_the_failure_THEN_it_returns_and_nothing_commits() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("collision-caught", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.COLLISION_CAUGHT, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isNull();
         assertNothingCommitted(outcome);
@@ -56,7 +56,7 @@ class PlainTierTest {
 
     @Test
     void GIVEN_no_transaction_WHEN_an_event_is_inserted_THEN_it_is_refused_and_nothing_is_written() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("no-transaction", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.NO_TRANSACTION, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(OutboxInsertException.class.getSimpleName());
         assertThat(outcome.rows()).isEmpty();
@@ -64,14 +64,15 @@ class PlainTierTest {
 
     @Test
     void GIVEN_no_transaction_WHEN_an_empty_batch_is_inserted_THEN_it_is_refused_too() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("empty-batch-no-transaction", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.EMPTY_BATCH_NO_TRANSACTION,
+                Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(OutboxInsertException.class.getSimpleName());
     }
 
     @Test
     void GIVEN_a_transaction_marked_rollback_only_WHEN_an_event_is_inserted_THEN_it_is_refused() {
-        ScenarioResource.Outcome outcome = Scenarios.plain("rollback-only", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.plain(ScenarioResource.Plain.ROLLBACK_ONLY, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(OutboxInsertException.class.getSimpleName());
         assertThat(outcome.rows()).isEmpty();

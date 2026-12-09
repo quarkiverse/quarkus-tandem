@@ -19,7 +19,7 @@ class TemplateTierTest {
     void GIVEN_no_transaction_WHEN_the_work_records_an_event_THEN_the_template_commits_it_with_the_order() {
         String orderId = Scenarios.newOrderId();
 
-        ScenarioResource.Outcome outcome = Scenarios.template("started-commit", orderId);
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.STARTED_COMMIT, orderId);
 
         assertThat(outcome.failure()).isNull();
         assertThat(outcome.orderCommitted()).isTrue();
@@ -28,14 +28,16 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_several_recorded_events_WHEN_the_template_commits_THEN_they_are_inserted_in_recording_order() {
-        ScenarioResource.Outcome outcome = Scenarios.template("recording-order", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.RECORDING_ORDER,
+                Scenarios.newOrderId());
 
         assertThat(outcome.rows()).extracting(OutboxRows.Row::seq).containsExactly(3L, 1L, 2L);
     }
 
     @Test
     void GIVEN_a_template_it_started_WHEN_the_work_fails_THEN_neither_the_order_nor_the_event_is_written() {
-        ScenarioResource.Outcome outcome = Scenarios.template("started-work-fails", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.STARTED_WORK_FAILS,
+                Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(BusinessFailure.class.getSimpleName());
         assertNothingCommitted(outcome);
@@ -43,7 +45,7 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_a_joined_transaction_WHEN_it_commits_THEN_the_event_commits_with_the_order() {
-        ScenarioResource.Outcome outcome = Scenarios.template("joined-commit", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.JOINED_COMMIT, Scenarios.newOrderId());
 
         assertThat(outcome.orderCommitted()).isTrue();
         assertThat(outcome.rows()).hasSize(1);
@@ -51,7 +53,8 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_a_joined_transaction_WHEN_the_caller_fails_after_the_template_THEN_the_event_rolls_back_with_it() {
-        ScenarioResource.Outcome outcome = Scenarios.template("joined-caller-fails", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.JOINED_CALLER_FAILS,
+                Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(BusinessFailure.class.getSimpleName());
         assertNothingCommitted(outcome);
@@ -59,7 +62,8 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_a_template_it_started_WHEN_a_serialization_failure_is_caught_around_it_THEN_nothing_commits() {
-        ScenarioResource.Outcome outcome = Scenarios.template("started-serialization-failure", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.STARTED_SERIALIZATION_FAILURE,
+                Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(PayloadSerializationException.class.getSimpleName());
         assertNothingCommitted(outcome);
@@ -69,7 +73,7 @@ class TemplateTierTest {
     // rollback-only rolls back without throwing (HLD-quarkus §5.3).
     @Test
     void GIVEN_a_joined_template_WHEN_its_serialization_failure_is_caught_by_the_caller_THEN_the_caller_returns_and_nothing_commits() {
-        ScenarioResource.Outcome outcome = Scenarios.template("joined-serialization-failure-caught",
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.JOINED_SERIALIZATION_FAILURE_CAUGHT,
                 Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isNull();
@@ -78,7 +82,7 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_a_serialization_failure_caught_inside_the_work_WHEN_the_work_returns_THEN_the_transaction_still_commits() {
-        ScenarioResource.Outcome outcome = Scenarios.template("serialization-failure-caught-inside",
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.SERIALIZATION_FAILURE_CAUGHT_INSIDE,
                 Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isNull();
@@ -88,7 +92,7 @@ class TemplateTierTest {
 
     @Test
     void GIVEN_a_template_inside_a_new_transaction_WHEN_the_outer_one_fails_THEN_only_the_new_transaction_commits() {
-        ScenarioResource.Outcome outcome = Scenarios.template("requires-new", Scenarios.newOrderId());
+        ScenarioResource.Outcome outcome = Scenarios.template(ScenarioResource.Template.REQUIRES_NEW, Scenarios.newOrderId());
 
         assertThat(outcome.failure()).isEqualTo(BusinessFailure.class.getSimpleName());
         assertNothingCommitted(outcome);
