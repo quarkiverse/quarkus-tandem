@@ -32,7 +32,7 @@
         <quarkus.version>3.40.2</quarkus.version>
         <!-- The Tandem floor (LLD-quarkus §15.2): the latest 1.0.0 release candidate until 1.0.0 is out -->
         <tandem.version>1.0.0-rc.4</tandem.version>
-        <assertj.version>3.27.6</assertj.version>
+        <assertj.version>3.27.7</assertj.version>
     </properties>
 
     <dependencyManagement>
