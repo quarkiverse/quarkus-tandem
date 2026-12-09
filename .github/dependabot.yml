@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # The Quarkus line is a branch decision, so only patch updates are proposed (LLD-quarkus §14.3);
+  # com.codingful is the Tandem floor, which moves only by decision.
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(deps)
+    ignore:
+      - dependency-name: "io.quarkus:*"
+        update-types: [ "version-update:semver-minor", "version-update:semver-major" ]
+      - dependency-name: "io.quarkus.platform:*"
+        update-types: [ "version-update:semver-minor", "version-update:semver-major" ]
+      - dependency-name: "com.codingful:*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci(deps)
